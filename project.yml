@@ -1,0 +1,52 @@
+name: Meizhuang
+
+options:
+  bundleIdPrefix: com.zhengyongfu
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  # 与线上在用的包一致（带 2，可与旧版共存）。写成不带 2 会覆盖旧版安装。
+  PRODUCT_BUNDLE_IDENTIFIER: com.zhengyongfu.meizhuang2
+  MARKETING_VERSION: "3.1"
+  CURRENT_PROJECT_VERSION: "2"
+  DEVELOPMENT_TEAM: ""
+  CODE_SIGNING_ALLOWED: NO
+  CODE_SIGNING_REQUIRED: NO
+  IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  SUPPORTED_PLATFORMS: iphoneos
+  SDKROOT: iphoneos
+  CLANG_ENABLE_MODULES: YES
+  CLANG_ENABLE_OBJC_ARC: YES
+  SWIFT_VERSION: "5.0"
+
+targets:
+  Meizhuang:
+    type: application
+    platform: iOS
+    # 关键修复：原来写的是 `sources: - path: .`，XcodeGen 会递归扫描仓库根目录，
+    # 把 .git/hooks/*.sample、config.worktree、各种 -修正版.txt 全部当资源塞进 .app
+    # （实测旧包里 15 个 git 垃圾文件、占 11% 体积就是这么来的）。
+    # 改成逐个显式列出源码文件，新增 .swift 时记得在这里补一行。
+    sources:
+      - path: MeizhuangApp.swift
+      - path: WebViewContainer.swift
+      - path: EnhancedWrapper.swift
+      - path: NativeBridge.swift
+      - path: OfflineFallback.swift
+      - path: CredentialVault.swift
+      - path: DownloadBridge.swift
+      - path: ShortcutBridge.swift
+    # 远程壳不需要把网页打进包：index.html 已从 resources 移除（省 428KB，也避免版本混淆）。
+    # Assets.xcassets 由 build.yml 生成全套图标；仓库里的最小版本保证本地 Xcode 也能直接编译。
+    resources:
+      - path: Assets.xcassets
+      - path: AppIcon.png
+    settings:
+      INFOPLIST_FILE: Info.plist
+      PRODUCT_NAME: Meizhuang
+      PRODUCT_BUNDLE_IDENTIFIER: com.zhengyongfu.meizhuang2
+      CODE_SIGNING_ALLOWED: NO
+      CODE_SIGNING_REQUIRED: NO

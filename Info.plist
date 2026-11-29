@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>zh_CN</string>
+    <key>CFBundleDisplayName</key>
+    <string>全品类回收统计</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>$(PRODUCT_NAME)</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleIconName</key>
+    <string>AppIcon</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon.png</string>
+    <key>CFBundleIcons</key>
+    <dict>
+        <key>CFBundlePrimaryIcon</key>
+        <dict>
+            <key>CFBundleIconFiles</key>
+            <array>
+                <string>AppIcon.png</string>
+            </array>
+            <key>CFBundleIconName</key>
+            <string>AppIcon</string>
+        </dict>
+    </dict>
+    <key>CFBundleIcons~ipad</key>
+    <dict>
+        <key>CFBundlePrimaryIcon</key>
+        <dict>
+            <key>CFBundleIconFiles</key>
+            <array>
+                <string>AppIcon.png</string>
+            </array>
+            <key>CFBundleIconName</key>
+            <string>AppIcon</string>
+        </dict>
+    </dict>
+    <key>CFBundleShortVersionString</key>
+    <string>3.1</string>
+    <key>CFBundleVersion</key>
+    <string>2</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+
+    <!-- 启动屏：原来是空字典，冷启动白闪约 0.5 秒。
+         LaunchBg 是 Assets.xcassets 里由 build.yml 自动生成的纯色 Color Set，带浅/深两档。 -->
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIColorName</key>
+        <string>LaunchBg</string>
+    </dict>
+
+    <key>UIRequiredDeviceCapabilities</key>
+    <array>
+        <string>arm64</string>
+    </array>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <false/>
+
+    <!-- ATS：原来 NSAllowsArbitraryLoads=true 全放开，没必要。
+         现在主线路 https://736918.top 全程 TLS；只给备用裸 IP 留一个明确的 http 例外
+         （Swift 壳目前不注入 app-config.js，实际不会产生 http 请求，这条是为将来留的）。 -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>8.134.91.157</key>
+            <dict>
+                <key>NSExceptionAllowsInsecureHTTPLoads</key>
+                <true/>
+                <key>NSIncludesSubdomains</key>
+                <false/>
+            </dict>
+        </dict>
+    </dict>
+
+    <!-- 原生工具入口：长按桌面图标可见，不占 App 界面（悬浮按钮按要求已移除）。
+         对应 ShortcutBridge.swift；不需要就删掉这一整段 + 那个文件。 -->
+    <key>UIApplicationShortcutItems</key>
+    <array>
+        <dict>
+            <key>UIApplicationShortcutItemType</key>
+            <string>com.zhengyongfu.meizhuang2.tools</string>
+            <key>UIApplicationShortcutItemTitle</key>
+            <string>原生工具</string>
+            <key>UIApplicationShortcutItemSubtitle</key>
+            <string>扫码 / Face ID / 屏幕常亮</string>
+        </dict>
+        <dict>
+            <key>UIApplicationShortcutItemType</key>
+            <string>com.zhengyongfu.meizhuang2.scan</string>
+            <key>UIApplicationShortcutItemTitle</key>
+            <string>扫码录入</string>
+        </dict>
+    </array>
+
+    <key>NSCameraUsageDescription</key>
+    <string>用于拍照识别回收商品与扫描运单</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>用于从相册选择图片识别与上传</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>用于保存识别结果图片</string>
+    <key>NSFaceIDUsageDescription</key>
+    <string>用于解锁应用，保护回收数据隐私</string>
+</dict>
+</plist>

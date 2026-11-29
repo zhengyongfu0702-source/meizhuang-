@@ -1,0 +1,98 @@
+全品类回收统计 · iOS 远程壳 v3.1
+仓库删除后重新上传（全程 GitHub 网页，不用 git）
+
+本机 git 命令不可用，所以下面每一步都在浏览器里完成。
+
+────────────────────────────────
+【第 0 步】确认邮箱已验证
+右上角头像 → Settings → Emails，邮箱状态必须是 Verified。
+没验证的话 Actions 是灰的，代码传上去也不会跑构建。
+
+────────────────────────────────
+【第 1 步】新建空仓库
+1. 打开 https://github.com/new
+2. Repository name 填 meizhuang-ios（任意名字都行）
+3. 可见性 Private 或 Public 都可以：
+   - Private：每月 2000 分钟 Actions 额度，macOS 机器按 10 倍计费，
+     一次构建约 3~8 分钟 = 记 30~80 分钟，一个月够跑二三十次。
+   - Public：额度不限量，但服务器地址 736918.top / 8.134.91.157 会公开
+     （这两个地址在 App 里本来就是明文可抓的，谈不上额外泄露）。
+4. 下面三个勾一个都别勾：Add a README / Add .gitignore / Choose a license
+5. 点 Create repository
+
+────────────────────────────────
+【第 2 步】上传源码（重点）
+空仓库页面会出现一行 "uploading an existing file"，点它；
+或者进仓库后点 Add file → Upload files。
+
+把本文件夹【里面的内容】全选拖进上传框 —— 注意是拖里面的文件，
+不是把本文件夹整个拖进去，否则仓库会多一层目录：
+
+  8 个 .swift 文件
+  Info.plist
+  AppIcon.png
+  project.yml
+  README.md
+  UPLOAD-STEPS.txt（这份说明，传不传都不影响构建）
+  .github 文件夹（里面是 workflows/build.yml）
+
+必须避开的坑：
+- 不要上传 zip 本身，GitHub 不会自动解压，一定要拖解压后的文件。
+- 不要上传旧文件：index.html（428KB 旧 Capacitor 存档）、
+  Info.plist-修正版.txt、WebViewContainer-修正版.txt、
+  build-yml-内容.txt、workflow-粘贴用.txt、以及根目录那份 build.yml。
+  这几个 txt 是 11-18 的旧版本，内容已经过时，传上去只会混淆。
+  workflow 的内容已经在 .github/workflows/build.yml 里了。
+- Assets.xcassets 不用传，CI 脚本会自动重建全套图标和启动屏颜色。
+
+────────────────────────────────
+【第 3 步】确认 workflow 上没上去（最容易漏的一步）
+传完回到仓库首页，看文件列表里有没有 .github 目录，
+点进去应该能看到 workflows → build.yml；
+顶部 Actions 标签里应该能看到「编译 iOS App (TrollStore 自签)」。
+
+如果没看到（隐藏目录经常被网页上传吞掉），手动补一次，100% 可靠：
+1. 仓库首页 → Add file → Create new file
+2. 文件名输入框里直接填完整路径：
+       .github/workflows/build.yml
+   （在名字里写斜杠，GitHub 会自动建出两级目录）
+3. 内容框粘贴 build.yml 全文 —— 用记事本打开本包里的
+   .github/workflows/build.yml，全选复制即可
+4. 拉到最底下点 Commit changes
+
+常见报错「#1 Invalid workflow」= 文件没落在 .github/workflows/ 下，
+或者文件名后缀不是 .yml。路径对了就不会有这个错。
+
+────────────────────────────────
+【第 4 步】等 CI 出包
+1. 点顶部 Actions，补 workflow 的那次 commit 会自动触发一条运行记录。
+   没自动跑就点左侧 workflow 名 → Run workflow → Run workflow。
+2. 黄色圆点 = 正在跑，约 3~8 分钟；变绿色勾 = 成功。
+3. 点进这次运行，页面拉到最底部 Artifacts，点 meizhuang-ios 下载
+   （下载到的是一个 zip，解压得到 Meizhuang.ipa）。artifact 保留 90 天。
+
+runner 已固定 macos-15（macos-14 已退役）。
+如果红叉卡在 Swift 编译：这份代码此前只做过静态自检，
+还没在 Xcode 真编译过，把红色日志整段复制发我，我按报错改。
+
+────────────────────────────────
+【第 5 步】装到手机
+1. Meizhuang.ipa 传到手机（AirDrop / 微信文件传输 / iCloud 都行）
+2. 点开 IPA → 共享 → 选 TrollStore → Install
+3. Bundle ID 是 com.zhengyongfu.meizhuang2，与旧包一致，会覆盖安装
+4. 如果你之前把手机上的 App 也删了：沙盒里的登录票和离线快照一起没了，
+   第一次要联网登录一次、并等约 4 秒让快照抄写完成，
+   之后断网才有离线页可看。
+
+────────────────────────────────
+【装完请验这 5 条】
+1. 联网冷启动不白闪，能登录、列表有数据
+2. 杀进程 → 开飞行模式 → 重开，出黄色「当前离线」条，不是白屏
+3. 关掉飞行模式，1~2 秒内自动跳回线上页面
+4. 联网登录一次 → 杀进程重开，不再弹登录框
+5. 点「导出 CSV」弹系统分享面板；备案号点一下跳系统浏览器
+
+────────────────────────────────
+【以后改代码再出包】
+直接在仓库里改文件、Commit，就会自动跑一次构建，不用重新建仓库。
+网页端 v265 与服务器全程不用动。
